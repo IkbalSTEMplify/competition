@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>GDGPS Sec-9 Rohini | STEM Day Competition</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17204d}
+body{margin:0;font-family:Nunito,Arial,sans-serif;color:var(--ink);text-align:center;background:#dff3ff radial-gradient(#b9e2fb 2px,transparent 2px) 0 0/28px 28px}
+h1,h2,.card,.btn{font-family:Fredoka,"Trebuchet MS",sans-serif}
+.header{background:var(--ink);color:#fff;padding:36px 16px 0}
+h1{margin:0;font-size:clamp(28px,6vw,52px);color:#ffd23f;text-shadow:3px 3px 0 #e8306d}
+.school-name{font-size:18px;font-weight:800;margin-top:12px}
+.tagline{color:#8ee7ff;margin-top:8px}
+.track{position:relative;height:56px;margin:18px -16px 0;background:#39405f;border-top:8px dashed #fff;cursor:pointer}
+.car{position:absolute;top:0;left:0;font-size:34px;animation:drive 7s linear infinite}
+.car span{display:inline-block;transform:scaleX(-1)}
+.track.boost .car{animation-duration:1.5s}
+@keyframes drive{from{left:-50px}to{left:100%}}
+.header{overflow:hidden}
+.subtitle{max-width:620px;margin:24px auto 8px;padding:0 16px;font-size:17px;line-height:1.6}
+.container{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;max-width:1000px;margin:auto;padding:20px}
+.card{background:var(--c);color:var(--ink);border:3px solid var(--ink);border-radius:22px;padding:22px 16px;box-shadow:6px 6px 0 var(--ink);cursor:pointer;transition:transform .2s,box-shadow .2s}
+.card:hover,.card:focus-visible{transform:translateY(-6px) rotate(-2deg);box-shadow:10px 12px 0 var(--ink)}
+.card:active{transform:translateY(3px);box-shadow:2px 2px 0 var(--ink)}
+.icon{display:flex;justify-content:center;align-items:center;height:68px;font-size:48px;margin-bottom:6px}
+.card:hover .icon{animation:wiggle .5s}
+@keyframes wiggle{25%{transform:rotate(-15deg)}75%{transform:rotate(15deg)}}
+.card strong{display:block;font-size:30px}
+.course{display:block;margin-top:6px;font-size:17px;font-weight:500;min-height:42px}
+.card small{display:inline-block;margin-top:10px;background:#fff;border-radius:20px;padding:7px 14px;font-size:14px}
+.btn{display:inline-block;margin-top:14px;padding:13px 24px;background:#ffd23f;color:var(--ink);border:3px solid var(--ink);border-radius:30px;box-shadow:0 4px 0 var(--ink);font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn:hover{transform:scale(1.05)}
+:focus-visible{outline:4px solid #7b2ff7;outline-offset:3px}
+.modal{display:none;position:fixed;inset:0;z-index:10;background:rgba(23,32,77,.8);justify-content:center;align-items:center;padding:16px}
+.modal-content{width:100%;max-width:540px;max-height:90vh;overflow-y:auto;background:#fff;border:4px solid var(--ink);border-top:16px solid var(--c,#ffd23f);border-radius:24px;padding:24px;animation:pop .3s}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+#modalDescription{text-align:left;line-height:1.65;font-size:16px}
+.resource-links{display:flex;flex-direction:column;align-items:center}
+.close-btn{background:#fff}
+.confetti{position:fixed;top:-20px;z-index:20;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+footer{margin-top:30px;padding:22px;background:var(--ink);color:#fff;font-size:13px;line-height:1.8}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.car{left:45%}.confetti{display:none}}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<div class="header">
+
+  <h1>🏎️ STEM DAY COMPETITION</h1>
+
+  <div class="school-name">
+    GD Goenka Public School | Sec-9 Rohini
+  </div>
+
+  <div class="tagline">
+    Imagine • Innovate • Create • Compete
+  </div>
+
+  <div class="track" title="Tap for a speed boost!" onclick="this.classList.toggle('boost')">
+    <div class="car"><span>🏎️</span></div>
+  </div>
+
+</div>
+
+<p class="subtitle">
+  <b>Ready, set, create! 🚀</b><br>
+  Tap your grade to see the competition details and resources.
+</p>
+
+
+<!-- GRADE CARDS -->
+
+<div class="container" id="gradeContainer"></div>
+
+
+<!-- INFORMATION POPUP -->
+
+<div class="modal" id="infoModal">
+
+  <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+    <h2 id="modalTitle">
+      Competition Overview
+    </h2>
+
+    <p id="modalDescription"></p>
+
+    <div class="resource-links" id="resourceLinks"></div>
+
+    <button class="btn close-btn" onclick="closeModal()">
+      Close
+    </button>
+
+  </div>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer>
+  © 2026 GD Goenka Public School, Sec-9 Rohini
+  <br>
+  STEM Day Competition | Imagine • Innovate • Create
+</footer>
+
+
+<script>
+
+// MESSAGE SHOWN FOR EVERY GRADE (edit once, updates all grades)
+
+const parentMessage =
+`Dear Parents,
+
+Our school is organising a STEM Day Competition where students will participate in teams and showcase their creativity through a Pit Display, Team Banner, Posters, Badges and Project Presentation.
+
+Students will present their work in front of judges, who will evaluate each team's creativity, teamwork and presentation. Medals and certificates will be awarded to the winners.
+
+Important: Please help students prepare according to the team list provided in the resources. You may refer to the Pit Display Corner for ideas and inspiration.
+
+The focus is on creativity, teamwork and learning, not perfection!`;
+
+
+// CURRICULUM FOR EACH GRADE: [name, about]
+const curriculum = {
+  1: ["Intro to STEM", "Children take their first steps into Science, Technology, Engineering and Maths by observing, building and asking questions."],
+  2: ["STEM India Classroom Project", "Children work together on a classroom project, turning simple ideas into something they can make, show and explain."],
+  3: ["Drone Learning", "Students discover what drones are, how they fly, where they are used and how to stay safe around them."],
+  4: ["3D Designing", "Students turn their ideas into 3D designs, learning about shapes, size and how a design becomes a model."],
+  5: ["STEM Racing India Primary", "Teams design a model race car and learn the basics of speed, shape, teamwork and team identity."],
+  6: ["Robotics Arena", "Students build and control robots, using logic and problem solving to complete challenges."],
+  7: ["STEM Racing India", "Teams design, test and improve a race car while exploring aerodynamics, engineering and team branding."],
+  8: ["Artificial Intelligence", "Students explore how machines learn from data, where AI is used and how to use it responsibly."],
+  9: ["Drone Wars", "Teams apply drone design and flying skills in competitive challenges that need strategy, control and safety."]
+};
+
+
+// GOOGLE DRIVE LINKS FOR EACH GRADE
+
+const drive = "https://drive.google.com/drive/folders/";
+
+const grades = {
+  1: [drive + "1IQjy7ViB_9SK3On-Iqa1g7sek7tYPnyh?usp=drive_link"],
+  2: [drive + "1UdqPsAvVkZFZ0bCB0BTS2KPzrRUYX1MG?usp=drive_link"],
+  3: [drive + "1VtODuwfyaGTGJ9UOZetDDjZ361UXl-b0?usp=drive_link"],
+  4: [drive + "1M0-hxdBydkgSOUKgEqYJ-wzpORXrmeey?usp=drive_link"],
+  5: [drive + "15WV4gAg6yv1oD4IDeTuzpA-6PgwUBy5R?usp=sharing"],
+  6: [drive + "11w8Np3L8jbTyaj12GVMTHh2raPKAZXCl?usp=sharing"],
+  7: [drive + "19pfbElTbC5OcH2FZkwk8iM21G10XUeff?usp=sharing"],
+  8: [drive + "19Yk64aNdrSPNBgey3Zk4Dv9XBDPQDNW0?usp=sharing"],
+  9: [drive + "1aGFeqtN7kcZPG97JsmK1zPCF26lBLOt3?usp=sharing"]
+};
+
+
+// GENERATE GRADE CARDS
+
+const container =
+document.getElementById("gradeContainer");
+
+const colors = ["#ff8fab","#ffb266","#ffe066","#b5e48c","#6ee7c8","#7dd3fc","#a5b4fc","#d8b4fe","#f9a8d4"];
+const svg = body => `<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" stroke="#17204d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#fff">${body}</svg>`;
+const word = (t, size) => `<text x="32" y="39" text-anchor="middle" font-size="${size}" font-weight="700" stroke="none" fill="#17204d">${t}</text>`;
+const icons = [
+  svg(`<rect x="3" y="15" width="58" height="34" rx="10"/>${word("STEM", 18)}`),
+  "🚗💨",
+  svg(`<path d="M4 28 60 6 44 56 30 40Z"/><path d="M30 40 60 6 22 34 24 54Z" fill="#dff3ff"/>`),
+  svg(`<path d="M5 30 15 24 25 30V58H5Z"/><path d="M22 14 34 6 46 14V58H22Z" fill="#dff3ff"/><path d="M43 30 51 25 59 30V58H43Z"/><path d="M30 20h8M30 30h8M30 40h8M12 40h6M48 40h6"/>`),
+  "🏎️",
+  "🤖",
+  svg(`<path d="M16 10H46C62 10 62 32 46 32H36C26 32 30 40 40 40H48C62 40 60 56 46 56H16C3 56 3 10 16 10Z" fill="none" stroke-width="10"/><path d="M16 10H46C62 10 62 32 46 32H36C26 32 30 40 40 40H48C62 40 60 56 46 56H16C3 56 3 10 16 10Z" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/>`),
+  svg(`<path d="M22 4v10M32 4v10M42 4v10M22 50v10M32 50v10M42 50v10M4 22h10M4 32h10M4 42h10M50 22h10M50 32h10M50 42h10"/><rect x="13" y="13" width="38" height="38" rx="8"/>${word("AI", 20)}`),
+  svg(`<path d="M14 18 50 46M50 18 14 46" stroke-width="5"/><path d="M3 16h22M39 16h22M3 44h22M39 44h22"/><rect x="21" y="24" width="22" height="16" rx="7"/><circle cx="32" cy="32" r="4" fill="#17204d"/>`)
+];
+
+Object.keys(grades).forEach((grade, i) => {
+  const card = document.createElement("button");
+  card.className = "card";
+  card.style.setProperty("--c", colors[i]);
+  card.innerHTML = `<span class="icon">${icons[i]}</span>
+    <strong>Grade ${grade}</strong>
+    <span class="course">${curriculum[grade][0]}</span>
+    <small>Let's go!</small>`;
+  card.onclick = () => {
+    openModal(grade);
+    document.querySelector(".modal-content").style.setProperty("--c", colors[i]);
+    confetti();
+  };
+  container.appendChild(card);
+});
+
+function confetti() {
+  for (let i = 0; i < 40; i++) {
+    const bit = document.createElement("span");
+    bit.className = "confetti";
+    bit.textContent = ["🎉","⭐","✨","🏁"][i % 4];
+    bit.style.left = Math.random() * 100 + "vw";
+    bit.style.animationDelay = Math.random() * 0.5 + "s";
+    document.body.appendChild(bit);
+    setTimeout(() => bit.remove(), 2500);
+  }
+}
+
+
+// OPEN POPUP
+
+let lastButton = null;
+
+function openModal(grade) {
+
+  const links = grades[grade];
+
+  lastButton = document.activeElement;
+
+  document.getElementById("modalTitle").innerText =
+    "Grade " + grade + " | " + curriculum[grade][0];
+
+  document.getElementById("modalDescription").innerText =
+    parentMessage.replace("Dear Parents,", "Dear Parents,\n\nThis year, Grade " + grade + " is learning " + curriculum[grade][0] + ". " + curriculum[grade][1]);
+
+  const linksContainer =
+    document.getElementById("resourceLinks");
+
+  linksContainer.innerHTML = "";
+
+  links.forEach((url, index) => {
+
+      const link = document.createElement("a");
+
+      if (url) {
+        link.href = url;
+        link.target = "_blank";
+      }
+
+      link.rel = "noopener noreferrer";
+
+      link.className = "btn";
+
+      link.innerText = links.length > 1
+        ? "Open Competition Resources " + (index + 1)
+        : "Open Competition Resources";
+
+      linksContainer.appendChild(link);
+
+    });
+
+  document.getElementById("infoModal").style.display =
+    "flex";
+
+  document.querySelector(".modal-content").scrollTop = 0;
+
+  document.querySelector(".close-btn").focus({ preventScroll: true });
+
+}
+
+
+// CLOSE POPUP
+
+function closeModal() {
+
+  document.getElementById("infoModal").style.display =
+    "none";
+
+  if (lastButton) {
+    lastButton.focus({ preventScroll: true });
+  }
+
+}
+
+
+// CLICK OUTSIDE TO CLOSE
+
+document.getElementById("infoModal")
+.addEventListener("click", function(event) {
+
+  if (event.target === this) {
+    closeModal();
+  }
+
+});
+
+
+// ESCAPE KEY TO CLOSE
+
+document.addEventListener("keydown", function(event) {
+
+  if (event.key === "Escape") {
+    closeModal();
+  }
+
+});
+
+</script>
+
+</body>
+</html>
